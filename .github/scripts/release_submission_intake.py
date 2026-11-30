@@ -21,6 +21,8 @@ SHA = re.compile(r"[a-f0-9]{40}", re.ASCII)
 DIGEST = re.compile(r"[a-f0-9]{64}", re.ASCII)
 SCOPE = re.compile(r"[a-z0-9][a-z0-9_-]{0,63}", re.ASCII)
 REQUEST = re.compile(r"release-submissions/([a-f0-9]{64})\.sdn", re.ASCII)
+REQUEST_MAX_BYTES = 2 * 1024 * 1024
+CONTENTS_OBJECT_HEADER = "Accept: application/vnd.github.object+json"
 
 
 def strict_json(raw):
@@ -99,10 +101,17 @@ def pinned_native(path, expected):
     return str(path)
 
 
-def blob_bytes(record, maximum):
+def bounded_blob_size(record, maximum):
     size = record["size"]
-    if type(size) is not int or not 0 <= size <= maximum or record.get("encoding") != "base64":
-        raise ValueError("Invalid bounded Git blob encoding/size")
+    if type(size) is not int or not 0 <= size <= maximum:
+        raise ValueError("Invalid bounded Git blob size")
+    return size
+
+
+def blob_bytes(record, maximum):
+    size = bounded_blob_size(record, maximum)
+    if record.get("encoding") != "base64":
+        raise ValueError("Invalid bounded Git blob encoding")
     encoded = record["content"]
     if not isinstance(encoded, str) or len(encoded) > (maximum * 4 // 3) + 65536:
         raise ValueError("Encoded Git blob exceeds bound")
@@ -143,8 +152,11 @@ def review_release(event, scope, reviewer, github, run=bounded_run):
         raise ValueError("Wrong registry pull request identity")
     resource = f"repos/{REGISTRY_REPO}/pulls/{number}"
 
-    def get(path):
-        return strict_json(run([github, "api", "--hostname", "github.com", "--method", "GET", path]))
+    def get(path, *headers):
+        command = [github, "api", "--hostname", "github.com", "--method", "GET", path]
+        for header in headers:
+            command.extend(["--header", header])
+        return strict_json(run(command))
 
     current = get(resource)
 
@@ -162,11 +174,17 @@ def review_release(event, scope, reviewer, github, run=bounded_run):
     if not match or entry["status"] != "added" or entry.get("previous_filename") is not None or not SHA.fullmatch(entry["sha"]):
         raise ValueError("Release request must be newly added under release-submissions/")
     request_id = match[1]
-    # Obtain the exact path at pinned head, rather than trusting a truncated patch.
-    content = get(f"repos/{REGISTRY_REPO}/contents/{entry['filename']}?ref={current['head']['sha']}")
-    if content.get("type") != "file" or content.get("path") != entry["filename"] or content.get("sha") != entry["sha"]:
+    # Resolve the path at pinned head, then read the exact blob by SHA. The
+    # Contents object can omit base64 data for files above 1 MiB.
+    content = get(f"repos/{REGISTRY_REPO}/contents/{entry['filename']}?ref={current['head']['sha']}", CONTENTS_OBJECT_HEADER)
+    blob_sha = entry["sha"]
+    if content.get("type") != "file" or content.get("path") != entry["filename"] or content.get("sha") != blob_sha:
         raise ValueError("Pinned-head submission path differs from reviewed Git blob")
-    request_bytes = blob_bytes(content, 2097152)
+    size = bounded_blob_size(content, REQUEST_MAX_BYTES)
+    request_blob = get(f"repos/{REGISTRY_REPO}/git/blobs/{blob_sha}")
+    if request_blob.get("sha") != blob_sha or bounded_blob_size(request_blob, REQUEST_MAX_BYTES) != size:
+        raise ValueError("Git blob response differs from pinned-head submission metadata")
+    request_bytes = blob_bytes(request_blob, REQUEST_MAX_BYTES)
     namespace_path = f"namespaces/{scope}.sdn"
     ledger = get(f"repos/{REGISTRY_REPO}/contents/{namespace_path}?ref={current['base']['sha']}")
     if ledger.get("type") != "file" or ledger.get("path") != namespace_path:
