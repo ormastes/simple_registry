@@ -1,0 +1,20 @@
+# Development descriptor. No live endpoint or trusted signing root is deployed.
+registry:
+    id: simple.official
+    protocol: 1
+    status: development
+    metadata_provider: static_snapshot
+    artifact_provider: publisher_releases
+    admission: required
+    public_install_enabled: false
+
+archive:
+    format: simple-spk-archive/1
+    container: tar
+    compression: gzip
+    manifest_schema: simple-package/1
+
+capabilities:
+    signed_snapshot: false
+    publisher_authentication: false
+    moderation: false
