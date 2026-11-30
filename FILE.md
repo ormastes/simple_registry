@@ -7,5 +7,7 @@ publisher-owned immutable release assets.
 
 `registry.sdn` is the checkout canary and development descriptor. `README.md`
 describes rollout status. No private keys, credentials, or package binaries belong
-here. Future contribution paths must be explicitly allowlisted before submissions
-are enabled; workflow, policy, and trust changes require administrator authority.
+here. Public registration pull requests may add one canonical
+`submissions/<sha256>.sdn` file. The trusted registry code in
+`.github/workflows/` and `.github/scripts/` checks that pull request data.
+Workflow, policy, and trust changes require administrator authority.
