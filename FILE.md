@@ -11,3 +11,9 @@ here. Public registration pull requests may add one canonical
 `submissions/<sha256>.sdn` file. The trusted registry code in
 `.github/workflows/` and `.github/scripts/` checks that pull request data.
 Workflow, policy, and trust changes require administrator authority.
+
+`trust/administrators.sdn` binds the initial owner by stable GitHub account ID.
+`namespace-proposal.yml` and `namespace_admission.py` generate reviewed-data
+proposals with read-only credentials; they never activate a namespace.
+`namespaces/` owns separately reviewed immutable initial namespace bindings.
+`proposal/` is ephemeral workflow output, not admission source or committed data.

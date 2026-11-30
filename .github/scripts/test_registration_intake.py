@@ -59,6 +59,15 @@ class RegistrationIntakeTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "changed during review"):
                 review_registration(event)
 
+    def test_rejects_a_submission_mixed_with_governance_changes(self):
+        pull = {"number": 5, "state": "open", "base": {"ref": "main", "sha": "base"},
+                "head": {"sha": "head"}, "changed_files": 2, "user": {"id": 20}}
+        event = {"repository": {"full_name": "ormastes/simple_registry"}, "pull_request": pull}
+        files = [file_entry(), {"filename": "trust/administrators.sdn", "status": "modified"}]
+        with patch("registration_intake.github_get", side_effect=[pull, files]):
+            with self.assertRaisesRegex(ValueError, "exactly one submission"):
+                review_registration(event)
+
 
 if __name__ == "__main__":
     unittest.main()

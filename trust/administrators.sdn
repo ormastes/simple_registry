@@ -1,0 +1,5 @@
+# Stable GitHub account ID verified through GitHub users/ormastes, 2026-11-30.
+# Login strings are display information, never authorization credentials.
+registry_admin github:
+    account_id: 2378857
+    role: namespace_administrator
