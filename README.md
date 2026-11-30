@@ -44,8 +44,8 @@ proposal, not the raw envelope. Python never parses or regex-matches request SDN
 the pinned native Simple reviewer remains the only request/namespace validator.
 
 The adapter checks the current registry PR against exact event head/base and
-stable registry ID, fetches the full request path at that pinned head, and checks
-bounded base64 bytes against their Git blob identity. Explicit `--namespace=NAME`
+stable registry ID, resolves the full request path at that pinned head, and reads
+up to 2 MiB by the verified Git blob SHA. Explicit `--namespace=NAME`
 selects `namespaces/NAME.sdn` from the independently reviewed base revision; the
 request cannot select its own namespace authority. Both files are staged only in
 a private temporary directory for `simple pkg review-submission --json`.
@@ -95,11 +95,12 @@ runtime, policy and signing evidence remain required for release admission.
 python3 -m unittest discover -s .github/scripts -p test_release_submission_intake.py -v
 ```
 
-The eight focused adapter tests passed on 2026-12-01 using a controlled subprocess
-boundary, including opaque SDN delegation, request/blob/repository/owner/report
-tampering, final-head drift and exact private files. Actual small Python subprocess
-tests also exercise output bounds. No real GitHub/native Simple invocation or
-workflow qualification is claimed by these tests.
+Thirteen adapter tests passed, including the exact 2 MiB limit, path and blob
+mismatches, final base drift, and subprocess deadlines. The Windows native
+reviewer accepted a 1,048,577-byte request with a scoped GitHub mock. A live
+read-only probe retrieved an existing 1,982,596-byte GitHub file through pinned
+Contents metadata and the Git blob endpoint, then verified its exact blob SHA.
+End-to-end Linux workflow qualification is pending.
 
 ## Trusted namespace proposal
 
