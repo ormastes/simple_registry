@@ -3,6 +3,7 @@ name: GitHub registration intake
 on:
   pull_request_target:
     branches: [main]
+    paths: ['submissions/**']
     types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:

@@ -1,0 +1,46 @@
+name: Trusted namespace proposal
+
+on:
+  workflow_dispatch:
+    inputs:
+      submission_pr:
+        description: Merged registration pull request number
+        required: true
+      submission_head:
+        description: Exact reviewed registration head commit SHA
+        required: true
+      submission_sha256:
+        description: SHA256 identity of the merged submission bytes
+        required: true
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  proposal:
+    if: github.ref == 'refs/heads/main'
+    environment: registry-administration
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check out trusted main revision
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Build data-only namespace proposal
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REGISTRY_ACTOR: ${{ github.actor }}
+          REGISTRY_ACTOR_ID: ${{ github.actor_id }}
+          REGISTRY_BASE_SHA: ${{ github.sha }}
+          REGISTRY_REF: ${{ github.ref }}
+        run: python3 .github/scripts/namespace_admission.py "$GITHUB_EVENT_PATH"
+      - name: Retain proposal for explicit protected-branch review
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: namespace-proposal
+          path: proposal/
+          if-no-files-found: error
+          retention-days: 7
