@@ -34,6 +34,73 @@ The current proposal path supports personal accounts and initial namespaces
 that match the GitHub login. Organization delegation requires a separate
 policy. Registry infrastructure changes follow administrator review.
 
+## Release submission review adapter (disconnected)
+
+`.github/scripts/release_submission_intake.py` is a read-only adapter, with no
+workflow enabled. A future intake may accept exactly one newly added
+`release-submissions/<request_id>.sdn`. This is the package client's canonical
+`simple-registry-release-request/1` envelope. Its request ID hashes the canonical
+proposal, not the raw envelope. Python never parses or regex-matches request SDN;
+the pinned native Simple reviewer remains the only request/namespace validator.
+
+The adapter checks the current registry PR against exact event head/base and
+stable registry ID, fetches the full request path at that pinned head, and checks
+bounded base64 bytes against their Git blob identity. Explicit `--namespace=NAME`
+selects `namespaces/NAME.sdn` from the independently reviewed base revision; the
+request cannot select its own namespace authority. Both files are staged only in
+a private temporary directory for `simple pkg review-submission --json`.
+
+The native report must retain `review_inputs_valid`, `review_only_not_admitted`,
+unverified publisher authorship, exact request ID/archive identity, the selected
+official namespace, pending evidence, and the independently observed positive
+`github_owner_id` and `github_repository_id`. Missing report fields fail closed.
+A separate GET must confirm that exact stable public personal repository and
+owner, and the PR author's stable ID must equal that owner. Organization or
+workflow delegation is deliberately unsupported. The final PR head/base and author
+are rechecked; any drift refuses the result. No credentials appear in reports.
+
+Prerequisites before connecting a workflow:
+
+- Provision an admitted/qualified **Linux native** Simple package CLI containing
+  the request reader, provider observation and stable-ID report fields. Record its
+  immutable producer lineage and SHA-256. Windows mock evidence does not qualify
+  Ubuntu execution, and neither Rust seed nor an unqualified source runner is a
+  fallback. Qualify its actual bounded process/JSON/crypto/filesystem closure.
+- Provision the operator-selected native GitHub CLI and pin its SHA-256 as well.
+  Both executables must have absolute regular non-reparse paths and remain in an
+  operator-owned stable installation for the entire run. Digest/format checking
+  does not itself establish release admission or defend against a hostile actor
+  replacing trusted executable ancestors during the invocation.
+- Run from the trusted base infrastructure with read-only repository/PR token
+  permissions; never check out or execute PR code, PR workflows or package hooks.
+  Supply the namespace scope through trusted dispatch/registry routing, not a
+  field interpreted from request SDN. Pin the adapter revision and initial PR
+  event. No `pull_request_target` workflow is added by this change.
+
+Example after those prerequisites are met:
+
+```text
+python3 .github/scripts/release_submission_intake.py /absolute/event.json --namespace=ormastes --reviewer=/absolute/admitted/simple --reviewer-sha256=<64hex> --github-cli=/absolute/pinned/gh --github-sha256=<64hex>
+```
+
+Subprocesses use argv without a shell, bounded stdout/stderr and finite deadlines.
+GitHub operations use GET only; the reviewer has no mutation option. Output says
+admission pending. Passing this adapter never creates an admission record, signs
+a snapshot, uploads binaries, merges a PR or publishes a release. Requests such as
+`simple.fixture/@fixture/stream-pack` cannot qualify against official namespace
+bindings. Independently approved source/immutable-asset checks and actual byte,
+runtime, policy and signing evidence remain required for release admission.
+
+```text
+python3 -m unittest discover -s .github/scripts -p test_release_submission_intake.py -v
+```
+
+The eight focused adapter tests passed on 2026-12-01 using a controlled subprocess
+boundary, including opaque SDN delegation, request/blob/repository/owner/report
+tampering, final-head drift and exact private files. Actual small Python subprocess
+tests also exercise output bounds. No real GitHub/native Simple invocation or
+workflow qualification is claimed by these tests.
+
 ## Trusted namespace proposal
 
 An administrator can dispatch `Trusted namespace proposal` from `main` with
