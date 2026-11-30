@@ -17,3 +17,9 @@ Workflow, policy, and trust changes require administrator authority.
 proposals with read-only credentials; they never activate a namespace.
 `namespaces/` owns separately reviewed immutable initial namespace bindings.
 `proposal/` is ephemeral workflow output, not admission source or committed data.
+
+`release_submission_intake.py` and its focused test own disconnected read-only
+release request intake. Its proposed contribution path is
+`release-submissions/<request_id>.sdn`; request ID hashes the canonical proposal,
+not raw envelope bytes. No workflow consumes that path until a qualified pinned
+Linux native reviewer and GitHub CLI are provisioned by the administrator.
