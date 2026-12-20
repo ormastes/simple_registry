@@ -32,7 +32,7 @@ Admission binds registry, namespace, name, semantic version and artifact variant
 
 Only personal accounts and namespaces matching the GitHub login are supported. Organization delegation needs a separate policy. Registry infrastructure changes follow administrator review (`Trusted namespace proposal` workflow, restricted to `main`).
 
-`.github/scripts/release_submission_intake.py` is a read-only release-submission review adapter and is not connected to any workflow yet.
+`.github/scripts/release_submission_intake.py` is a read-only release-submission review adapter and is not connected to any workflow yet. Before connecting it, provision a qualified Linux native Simple reviewer and the GitHub CLI with pinned SHA-256s, and run it only from trusted base infrastructure with read-only tokens; it must never check out or execute PR code. Public submissions must never execute publisher code in a signing job (see `docs/public_registry_enablement.md`).
 
 ## Testing
 
