@@ -23,3 +23,6 @@ release request intake. Its proposed contribution path is
 `release-submissions/<request_id>.sdn`; request ID hashes the canonical proposal,
 not raw envelope bytes. No workflow consumes that path until a qualified pinned
 Linux native reviewer and GitHub CLI are provisioned by the administrator.
+
+`doc/08_tracking/` holds the planned features, bugs and todos of this repository.
+It is not admission data.
