@@ -1,0 +1,5 @@
+features |id, group, device, component, title, description, status, priority, source_file, requirement, research, plan, architecture, design, system_spec, spec_doc, implementation, unit_tests, integration_tests, guide, external_system, external_id, external_url, last_synced_at, created_at, updated_at, valid|
+    "FR-DEV-0004", "pkg", "server", "registry", "Package lockfile resolves to one immutable archive", "Plan registry metadata so a lockfile entry resolves to exactly one archive digest. Acceptance: A clean host resolves a pinned dependency from the lockfile and verifies its digest.", "open", "P0", "", "", "", "", "", "", "", "", "", "", "", "", "simply", "APP-DEV", "https://github.com/ormastes/simply/blob/main/doc/plan/software_application_portfolio_plan.md", "", "2026-12-30", "2026-12-30", true
+
+feature_intake |feature_id, intake_state, raw_status, recorded_at|
+    "FR-DEV-0004", "proposed", "open", "2026-12-30"
